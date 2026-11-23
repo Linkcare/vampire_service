@@ -1,8 +1,11 @@
 <?php
 
 class Aliquot {
-    /** @var string */
+    /** @var string Aliquot identifier */
     public $id;
+
+    /** @var string Identifier assigned to the aliquot in the biobank. Normally is the same as the aliquot Id but may difer in some circumstances */
+    public $biobankId;
 
     /** @var number */
     public $patientId;
@@ -134,6 +137,7 @@ class Aliquot {
     static public function fromDBRecord($rst, $timezone = null) {
         $aliquot = new Aliquot();
         $aliquot->id = $rst->GetField('ID_ALIQUOT');
+        $aliquot->biobankId = $rst->GetField('ID_BIOBANK');
         $aliquot->patientId = $rst->GetField('ID_PATIENT');
         $aliquot->patientRef = $rst->GetField('PATIENT_REF');
         $aliquot->type = $rst->GetField('SAMPLE_TYPE');
@@ -163,6 +167,7 @@ class Aliquot {
     public function toJSON($timezone = null) {
         $json = new stdClass();
         $json->id = $this->id;
+        $json->biobankId = $this->biobankId ?? $this->id; // If the biobankId is not set, use the aliquot ID as a fallback
         $json->patientId = $this->patientId;
         $json->patientRef = $this->patientRef;
         $json->type = $this->type;
@@ -215,6 +220,7 @@ class Aliquot {
         $now = DateHelper::currentDate();
 
         $arrVariables[':id_aliquot'] = $this->id;
+        $arrVariables[':id_biobank'] = $this->biobankId; // If the biobankId is not set, use the aliquot ID as a fallback;
         $arrVariables[':id_patient'] = $this->patientId;
         $arrVariables[':patient_ref'] = $this->patientRef;
         $arrVariables[':sample_type'] = $this->type;
@@ -231,10 +237,11 @@ class Aliquot {
         $arrVariables[':action'] = $logAction;
 
         $keyColumns = ['ID_ALIQUOT' => ':id_aliquot'];
-        $updateColumns = ['ID_PATIENT' => ':id_patient', 'PATIENT_REF' => ':patient_ref', 'SAMPLE_TYPE' => ':sample_type',
-                'ID_LOCATION' => ':id_location', 'ID_STATUS' => ':id_status', 'ID_ALIQUOT_CONDITION' => ':id_aliquot_condition',
-                'ID_TASK' => ':id_task', 'ALIQUOT_CREATED' => ':aliquot_created', 'ALIQUOT_UPDATED' => ':aliquot_updated',
-                'ID_SHIPMENT' => ':id_shipment', 'ID_PARENT_ALIQUOT' => ':id_parent_aliquot', 'RECORD_TIMESTAMP' => ':record_timestamp'];
+        $updateColumns = ['ID_BIOBANK' => ':id_biobank', 'ID_PATIENT' => ':id_patient', 'PATIENT_REF' => ':patient_ref',
+                'SAMPLE_TYPE' => ':sample_type', 'ID_LOCATION' => ':id_location', 'ID_STATUS' => ':id_status',
+                'ID_ALIQUOT_CONDITION' => ':id_aliquot_condition', 'ID_TASK' => ':id_task', 'ALIQUOT_CREATED' => ':aliquot_created',
+                'ALIQUOT_UPDATED' => ':aliquot_updated', 'ID_SHIPMENT' => ':id_shipment', 'ID_PARENT_ALIQUOT' => ':id_parent_aliquot',
+                'RECORD_TIMESTAMP' => ':record_timestamp'];
 
         $sql = Database::getInstance()->buildInsertOrUpdateQuery('ALIQUOTS', $keyColumns, $updateColumns);
         Database::getInstance()->ExecuteBindQuery($sql, $arrVariables);
@@ -243,9 +250,9 @@ class Aliquot {
          * Add the tracking of the aliquot changes in the ALIQUOTS_HISTORY table
          */
         if ($logAction) {
-            $sql = "INSERT INTO ALIQUOTS_HISTORY (ID_ALIQUOT, ID_TASK, ACTION, ID_LOCATION, ID_STATUS, ID_ALIQUOT_CONDITION, ALIQUOT_UPDATED, 
+            $sql = "INSERT INTO ALIQUOTS_HISTORY (ID_ALIQUOT, ID_BIOBANK, ID_TASK, ACTION, ID_LOCATION, ID_STATUS, ID_ALIQUOT_CONDITION, ALIQUOT_UPDATED, 
                                                     ID_SHIPMENT, ID_PARENT_ALIQUOT, RECORD_TIMESTAMP)
-                        VALUES (:id_aliquot, :id_task, :action, :id_location, :id_status, :id_aliquot_condition, :aliquot_updated, 
+                        VALUES (:id_aliquot, :id_biobank, :id_task, :action, :id_location, :id_status, :id_aliquot_condition, :aliquot_updated, 
                                                     :id_shipment, :id_parent_aliquot, :record_timestamp)";
         }
 

@@ -18,6 +18,9 @@ class AliquotChange {
     /** @var string */
     public $aliquotId;
 
+    /** @var string ID assigned to the aliquot in the Biobank */
+    public $biobankId;
+
     /** @var number */
     public $patientId;
 
@@ -68,7 +71,7 @@ class AliquotChange {
      * @return AliquotChange
      */
     static public function getInstance($bulkChangeId, $aliquotId) {
-        $sql = "SELECT ca.*, a.ID_PATIENT, a.PATIENT_REF, a.SAMPLE_TYPE FROM CHANGED_ALIQUOTS ca, ALIQUOTS a
+        $sql = "SELECT ca.*, a.ID_BIOBANK, a.ID_PATIENT, a.PATIENT_REF, a.SAMPLE_TYPE FROM CHANGED_ALIQUOTS ca, ALIQUOTS a
                     WHERE ca.ID_BULK_CHANGE = :bulkChangeId
                     	and a.ID_ALIQUOT = :aliquotId";
         $rst = Database::getInstance()->executeBindQuery($sql, [':bulkChangeId' => $bulkChangeId, ':aliquotId' => $aliquotId]);
@@ -110,8 +113,9 @@ class AliquotChange {
                 $arrVariables = [':bulkChangeId' => $bulkChangeId];
                 $bindString = DbHelper::bindParamArray("id", $partialIds, $arrVariables);
                 $partialIds = [];
-                $sql = "SELECT ca.*, a.ID_PATIENT, a.PATIENT_REF, a.SAMPLE_TYPE FROM CHANGED_ALIQUOTS ca, ALIQUOTS a
+                $sql = "SELECT ca.*, a.ID_BIOBANK, a.ID_PATIENT, a.PATIENT_REF, a.SAMPLE_TYPE FROM CHANGED_ALIQUOTS ca, ALIQUOTS a
                         WHERE ca.ID_BULK_CHANGE = :bulkChangeId
+                        	and a.ID_ALIQUOT = ca.ID_ALIQUOT 
                         	and a.ID_ALIQUOT IN ($bindString)";
                 $rst = Database::getInstance()->ExecuteBindQuery($sql, $arrVariables);
 
@@ -135,6 +139,7 @@ class AliquotChange {
 
         $change->bulkChangeId = $rst->getField('ID_BULK_CHANGE');
         $change->aliquotId = $rst->getField('ID_ALIQUOT');
+        $change->biobankId = $rst->getField('ID_BIOBANK');
         $change->patientId = $rst->getField('ID_PATIENT');
         $change->patientRef = $rst->getField('PATIENT_REF');
         $change->type = $rst->getField('SAMPLE_TYPE');
@@ -157,6 +162,7 @@ class AliquotChange {
         $json = new stdClass();
         $json->bulkChangeId = $this->bulkChangeId;
         $json->aliquotId = $this->aliquotId;
+        $json->biobankId = $this->biobankId ?? $this->aliquotId;
         $json->patientId = $this->patientId;
         $json->patientRef = $this->patientRef;
         $json->type = $this->type;
@@ -168,7 +174,6 @@ class AliquotChange {
         $json->newValues = new stdClass();
         $json->newValues->statusId = $this->newValues->statusId;
         $json->newValues->conditionId = $this->newValues->conditionId;
-
         return $json;
     }
 

@@ -579,7 +579,7 @@ class ShipmentFunctions {
         $filterConditions = [];
         if ($filters && property_exists($filters, 'aliquotId') && $filters->aliquotId) {
             $likeExpr = Database::getInstance()->fnConcat("'%'", ':aliquotId', "'%'");
-            $filterConditions[] = "a.ID_ALIQUOT LIKE $likeExpr";
+            $filterConditions[] = "(a.ID_ALIQUOT LIKE $likeExpr OR a.ID_BIOBANK LIKE $likeExpr)";
             $arrVariables[':aliquotId'] = $filters->aliquotId;
         }
         if ($filters && property_exists($filters, 'patientRef') && $filters->patientRef) {

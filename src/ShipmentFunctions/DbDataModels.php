@@ -32,6 +32,7 @@ class DbDataModels {
         $columns = [];
         $indexes = null;
         $columns[] = new DbColumnDefinition('ID_ALIQUOT', DbDataTypes::VARCHAR, 64, null, false);
+        $columns[] = new DbColumnDefinition('ID_BIOBANK', DbDataTypes::VARCHAR, 64, null, false);
         $columns[] = new DbColumnDefinition('ID_PATIENT', DbDataTypes::BIGINT, null, null, false);
         $columns[] = new DbColumnDefinition('PATIENT_REF', DbDataTypes::VARCHAR, 32, null, false);
         $columns[] = new DbColumnDefinition('SAMPLE_TYPE', DbDataTypes::VARCHAR, 32, null, false);
