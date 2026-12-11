@@ -214,7 +214,7 @@ class BulkChangeFunctions {
             throw new ShipmentException(ShipmentErrorCodes::NOT_FOUND, "Aliquot with ID $aliquotId not found");
         }
 
-        assertAvailabilityForBulkChange($aliquot, $locationId, $statusId, $conditionId);
+        self::assertAvailabilityForBulkChange($aliquot, $locationId, $statusId, $conditionId);
 
         // Create an aliquot object with the new properties to be changed
         /** @var Aliquot $aliquot */

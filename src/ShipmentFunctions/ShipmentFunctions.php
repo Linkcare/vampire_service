@@ -363,7 +363,7 @@ class ShipmentFunctions {
      * @param array $parameters
      */
     static public function shipment_finish_reception($parameters) {
-        preserveProperties($parameters, ['id', 'receptionDate', 'receiverId', 'receptionStatusId', 'receptionComments']);
+        preserveProperties($parameters, ['id', 'receptionDate', 'receiverId', 'receiver', 'receptionStatusId', 'receptionComments']);
         $parameters->statusId = ShipmentStatus::RECEIVED;
 
         $shipmentId = loadParam($parameters, 'id');
